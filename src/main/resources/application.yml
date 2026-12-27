@@ -33,8 +33,16 @@ spring:
 sharewise:
   messaging:
     service: settlement
+    # Events this service receives, one handler per type in application; the bodies:
+    # docs/specs/2026-12-20-microservices-tooling/messages.md of the sharewise repository. The reply
+    # settlement.group-facts comes on the command queue (settlement.commands), which needs no binding here.
     consumes:
-      - settlement.pinged
+      - expense.recorded
+      - expense.corrected
+      - expense.removed
+      - group.member-joined
+      - group.member-left
+      - group.member-removed
 
 management:
   endpoints:
