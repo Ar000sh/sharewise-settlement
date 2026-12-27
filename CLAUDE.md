@@ -7,8 +7,8 @@ The **settlement** service of ShareWise. It is one of five services the modulith
 | | |
 |---|---|
 | Owns | GroupLedger, SettlementPayment; a read copy of the memberships (with group names) |
-| Publishes | SettlementPaymentConfirmed, SettlementPaymentRejected, DebtWaived, SettlementPaymentNotRecorded; CheckPayment (to group); the saga replies |
-| Consumes | the expense events (to book them); GroupFacts (reply); ConfirmZeroBalance (saga); group.created, member-joined, member-left, member-removed (read copy) |
+| Publishes | SettlementPaymentConfirmed, SettlementPaymentRejected, DebtWaived, SettlementPaymentNotRecorded; CheckPayment (to group); MemberBalanceStatusChanged (transitional, until group moves); later the saga replies |
+| Consumes | the expense events (to book them); GroupFacts (reply on the command queue); member-joined, member-left, member-removed (read copy; the creator's member-joined carries the group name, so group.created is not needed); later ConfirmZeroBalance (saga) |
 | Port | 8084 (fixed: local, CI, production) |
 | Database | `sharewise_settlement`, its own; no other service reads it |
 
