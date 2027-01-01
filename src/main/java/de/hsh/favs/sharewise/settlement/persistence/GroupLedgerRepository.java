@@ -7,6 +7,8 @@ import de.hsh.favs.sharewise.settlement.domain.Money;
 import de.hsh.favs.sharewise.settlement.domain.UserId;
 import jakarta.persistence.LockModeType;
 import java.math.BigDecimal;
+import java.time.Instant;
+import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
@@ -33,11 +35,29 @@ public interface GroupLedgerRepository extends JpaRepository<GroupLedger, UUID> 
 	void createIfAbsent(@Param("groupId") UUID groupId);
 
 	/**
-	 * Whether anything with this reference id (expense, payment or waiver) is already
-	 * booked; asked after the lock is taken.
+	 * Whether this reference (expense, revision, removal, payment or waiver) is already
+	 * booked; asked after the lock is taken. Reads the processed references, not the
+	 * entries: a correction of only the title or the date writes no entry and is booked
+	 * all the same.
 	 */
-	@Query("select count(e) > 0 from LedgerEntry e where e.ledger.groupId = :groupId and e.referenceId = :referenceId")
+	@Query(value = "SELECT count(*) > 0 FROM settlement_booked_references "
+			+ "WHERE group_id = :groupId AND reference_id = :referenceId", nativeQuery = true)
 	boolean isBooked(@Param("groupId") UUID groupId, @Param("referenceId") UUID referenceId);
+
+	/**
+	 * Remembers that this reference is booked, whether or not it wrote entries; in the
+	 * transaction of the booking.
+	 */
+	@Modifying
+	@Query(value = "INSERT INTO settlement_booked_references (group_id, reference_id, booked_at) "
+			+ "VALUES (:groupId, :referenceId, :bookedAt) ON CONFLICT DO NOTHING", nativeQuery = true)
+	void markBooked(@Param("groupId") UUID groupId, @Param("referenceId") UUID referenceId,
+			@Param("bookedAt") Instant bookedAt);
+
+	/** Those of {@code referenceIds} that are booked in this group. */
+	@Query(value = "SELECT reference_id FROM settlement_booked_references "
+			+ "WHERE group_id = :groupId AND reference_id IN (:referenceIds)", nativeQuery = true)
+	List<UUID> bookedAmong(@Param("groupId") UUID groupId, @Param("referenceIds") Collection<UUID> referenceIds);
 
 	/**
 	 * The balance of every person that has entries, summed by the database instead of

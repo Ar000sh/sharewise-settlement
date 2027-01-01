@@ -108,14 +108,14 @@ class GroupMessagesTest {
 	}
 
 	@Test
-	void everyConsumedEventHasOneHandlerAndTheGroupsReplyHasOneToo() {
+	void everyConsumedEventHasOneHandlerAndTheGroupsMessagesHaveOneToo() {
 		// a type in consumes without a handler would fill the dead-letter queue, a
-		// handler
-		// whose type is missing there would never be called; the reply comes on the
-		// command queue and needs no binding
+		// handler whose type is missing there would never be called; the group's reply
+		// and its question come on the command queue and need no binding
 		assertThat(handlers).extracting(MessageHandler::type)
-			.containsExactlyInAnyOrderElementsOf(concat(messaging.consumes(), "settlement.group-facts"))
-			.hasSize(7);
+			.containsExactlyInAnyOrderElementsOf(
+					concat(concat(messaging.consumes(), "settlement.group-facts"), "settlement.confirm-zero-balance"))
+			.hasSize(8);
 	}
 
 	private String joined(Person person) {

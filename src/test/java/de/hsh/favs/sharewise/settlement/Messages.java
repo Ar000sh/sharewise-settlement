@@ -58,6 +58,14 @@ public class Messages {
 		return id;
 	}
 
+	/**
+	 * Sends a command of another service to settlement, correlated by
+	 * {@code correlation}, and waits until the service has processed it.
+	 */
+	public UUID ask(String type, String json, UUID correlation) {
+		return reply(type, json, correlation);
+	}
+
 	private void send(UUID id, String exchange, String routingKey, String type, String json, Instant occurredAt,
 			String correlation) {
 		var message = MessageBuilder.withBody(json.getBytes(StandardCharsets.UTF_8))

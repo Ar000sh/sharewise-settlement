@@ -111,6 +111,8 @@ public class GroupLedgerService {
 		Instant now = clock.instant();
 		append.accept(ledger, now);
 		ledgers.save(ledger);
+		// booked even when it wrote no entry (a correction of only the title or the date)
+		ledgers.markBooked(group, referenceId, now);
 		// the balances query must see the entries just appended
 		ledgers.flush();
 		publishZeroStateFlips(groupId, balancesBefore, netBalancesByPerson(group));

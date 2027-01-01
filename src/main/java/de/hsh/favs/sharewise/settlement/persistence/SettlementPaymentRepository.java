@@ -4,6 +4,7 @@ import de.hsh.favs.sharewise.settlement.domain.PaymentStatus;
 import de.hsh.favs.sharewise.settlement.domain.SettlementPayment;
 import java.math.BigDecimal;
 import java.time.Instant;
+import java.util.Collection;
 import java.util.List;
 import java.util.UUID;
 import org.springframework.data.jpa.repository.JpaRepository;
@@ -16,6 +17,9 @@ public interface SettlementPaymentRepository extends JpaRepository<SettlementPay
 	List<SettlementPayment> findByGroupIdOrderByCreatedAtDesc(UUID groupId);
 
 	List<SettlementPayment> findByToCreditorAndStatusOrderByCreatedAtDesc(UUID toCreditor, PaymentStatus status);
+
+	/** This group's payments in one of these statuses, for the zero-balance check. */
+	List<SettlementPayment> findByGroupIdAndStatusIn(UUID groupId, Collection<PaymentStatus> statuses);
 
 	/**
 	 * The payments in this status since before {@code time}, for the check's deadline.
