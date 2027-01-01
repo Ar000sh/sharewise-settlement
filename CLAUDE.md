@@ -7,12 +7,12 @@ The **settlement** service of ShareWise. It is one of five services the modulith
 | | |
 |---|---|
 | Owns | GroupLedger, SettlementPayment; a read copy of the memberships (with group names) |
-| Publishes | SettlementPaymentConfirmed, SettlementPaymentRejected, DebtWaived, SettlementPaymentNotRecorded; CheckPayment (to group); the saga replies |
-| Consumes | the expense events (to book them); GroupFacts (reply); ConfirmZeroBalance (saga); group.created, member-joined, member-left, member-removed (read copy) |
+| Publishes | SettlementPaymentConfirmed, SettlementPaymentRejected, DebtWaived, SettlementPaymentNotRecorded; CheckPayment (to group); MemberBalanceStatusChanged (transitional, until group's saga ships); the saga replies ZeroBalanceConfirmed, BalanceNotZero, NotYet (to group) |
+| Consumes | the expense events (to book them); GroupFacts (reply on the command queue); member-joined, member-left, member-removed (read copy; the creator's member-joined carries the group name, so group.created is not needed); ConfirmZeroBalance (group's saga, on the command queue) |
 | Port | 8084 (fixed: local, CI, production) |
 | Database | `sharewise_settlement`, its own; no other service reads it |
 
-keep the booked-once rule (R14, `settlement_ledger_entry_once`) next to the library's claim: it also catches a fact re-sent under a new message id. A confirmed payment and a waiver must still be booked without loss once Spring Modulith is gone (architecture design, section 6, "Inside settlement").
+keep the booked-once rule (R14, `settlement_booked_references`, with `settlement_ledger_entry_once` behind it) next to the library's claim: it also catches a fact re-sent under a new message id. Every processed reference is remembered, also one that wrote no entry (a correction of only the title or the date), so the zero-balance check counts it as booked. A confirmed payment and a waiver must still be booked without loss once Spring Modulith is gone (architecture design, section 6, "Inside settlement").
 
 ## Read first
 1. `../sharewise/docs/moving/README.md`: how a module moves into its service, the rules, the traps. This repository's checklist: `docs/MOVING.md`.
